@@ -1,12 +1,13 @@
 {
   "name": "gnist",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
+    "test": "node --test scripts/circuits.test.mjs",
     "typecheck": "tsc -b"
   },
   "dependencies": {

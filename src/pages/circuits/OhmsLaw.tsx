@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FlowControl, type FlowMode } from '../../components/FlowControl'
 import { usePageHead } from '../../seo/usePageHead'
 import { useT } from '../../i18n'
 import { Slider } from '../../components/Slider'
@@ -14,6 +15,7 @@ type Locked = 'U' | 'R' | 'I'
 
 export function OhmsLaw() {
   const { t, V } = useT()
+  const [flow, setFlow] = useState<FlowMode>('conventional')
   usePageHead('/circuits/ohm')
   const [locked, setLocked] = useState<Locked>('I')
   const [U, setU] = useState(9)
@@ -26,7 +28,11 @@ export function OhmsLaw() {
   const i = locked === 'I' ? U / R : I
   const P = u * i
 
-  const loop = 'M 90 60 H 390 V 220 H 90 Z'
+  // Rotating the battery −90° puts its positive (long) plate below the negative one.
+  const wires = [
+    [90, 170, 90, 220], [90, 220, 390, 220], [390, 220, 390, 60],
+    [390, 60, 270, 60], [210, 60, 90, 60], [90, 60, 90, 110],
+  ] as const
   const dotCurrent = Math.min(6, i / 0.4)
 
   const lockBtn = (k: Locked, label: string) => (
@@ -44,11 +50,11 @@ export function OhmsLaw() {
       <div className="two-col" style={{ marginTop: 20 }}>
         <div className="stack">
           <div className="viz">
-            <svg viewBox="0 0 480 280" role="img" aria-label="Ohm's law circuit">
-              <path d={loop} fill="none" stroke="var(--text)" strokeWidth={2.5} strokeLinejoin="round" />
+            <FlowControl value={flow} onChange={setFlow} />
+            <svg viewBox="0 0 480 280" role="img" aria-label={t('ohm.diagram')}>
+              <CurrentDots wires={wires} current={dotCurrent} flow={flow} />
               <BatterySymbol x={90} y={140} rotate={-90} />
               <ResistorSymbol x={240} y={60} label="R" />
-              <CurrentDots d={loop} current={dotCurrent} />
               {/* labels */}
               <text x={40} y={135} fontSize={15} fontWeight={700} textAnchor="middle" fill="var(--accent)" style={{ fontFamily: 'var(--serif)', fontStyle: 'italic' }}>
                 {V}
@@ -59,10 +65,17 @@ export function OhmsLaw() {
               <text x={240} y={92} fontSize={13} textAnchor="middle" fill="var(--text)" style={{ fontFamily: 'var(--mono)' }}>
                 {si(r, 'Ω')}
               </text>
-              {/* current arrow on the bottom wire */}
+              {flow !== 'conventional' && i > 0 && (
+                <g fill="var(--blue)">
+                  <text x={240} y={173} textAnchor="middle" fontSize={16} fontWeight={600}>e⁻</text>
+                  <path d="M295 188 H185" stroke="var(--blue)" strokeWidth={2} />
+                  <path d="M185 188 l14 -7 v14 Z" />
+                </g>
+              )}
+              {/* I always refers to conventional current, even in the electron view. */}
               <g>
-                <line x1={300} y1={248} x2={190} y2={248} stroke="var(--accent)" strokeWidth={2} markerEnd="url(#arrow)" />
-                <text x={245} y={270} fontSize={14} textAnchor="middle" fill="var(--accent)" style={{ fontFamily: 'var(--serif)', fontStyle: 'italic' }}>
+                <line x1={185} y1={248} x2={295} y2={248} opacity={i > 0 ? 1 : 0.3} stroke="var(--accent)" strokeWidth={2} markerEnd="url(#arrow)" />
+                <text x={240} y={270} fontSize={14} textAnchor="middle" fill="var(--accent)" style={{ fontFamily: 'var(--serif)', fontStyle: 'italic' }}>
                   I <tspan style={{ fontFamily: 'var(--mono)', fontStyle: 'normal', fontSize: 13 }} fill="var(--text)">
                     {' '}
                     = {si(i, 'A')}
@@ -76,8 +89,8 @@ export function OhmsLaw() {
               </defs>
             </svg>
           </div>
-          <p className="muted" style={{ fontSize: '0.9rem', margin: 0 }}>
-            {t('ohm.dots')}
+          <p aria-live="polite" className="muted" style={{ fontSize: '0.9rem', margin: 0 }}>
+            {i === 0 ? t('ohm.zero') : t(`ohm.${flow}`)}
           </p>
 
           <div className="card">

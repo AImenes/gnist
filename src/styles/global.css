@@ -385,6 +385,61 @@ kbd {
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
+.flow-control {
+  display: grid;
+  grid-template-columns: 1.5fr 1.15fr 0.85fr;
+  max-width: 640px;
+}
+
+.viz > .flow-control {
+  margin: 12px auto 0;
+  width: calc(100% - 24px);
+}
+
+.flow-control button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 4px;
+  font-family: var(--font);
+  letter-spacing: 0;
+  min-height: 42px;
+}
+
+.flow-control button:nth-child(2).active {
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+  box-shadow: inset 0 -2px 0 var(--blue);
+}
+
+.flow-key {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.flow-key span {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--bg-elev);
+  font: 800 14px/1 var(--mono);
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+}
+
+.flow-key .electron {
+  background: var(--blue);
+}
+
+@media (max-width: 560px) {
+  .flow-control button {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.72rem;
+  }
+}
+
 @media (max-width: 560px) {
   .opamp-modes {
     display: grid;

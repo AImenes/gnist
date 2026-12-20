@@ -22,6 +22,7 @@ Other scripts:
 | `npm run build`     | Typecheck and build a static site into `dist/` |
 | `npm run preview`   | Serve the built site locally                   |
 | `npm run typecheck` | TypeScript only                                |
+| `npm test`          | Check lab examples, polarity and branch currents |
 
 ## What is in it
 
@@ -29,14 +30,17 @@ The homepage has a playable Fourier demo and three starting points. Every page e
 
 **Circuit lab** (`/circuits`) – the core. A Falstad-style drawing board: pick a tool, drag on the grid,
 and the circuit runs as you draw. Wires, resistors, capacitors, inductors, batteries, AC sources,
-switches and ground. Voltage shows as colour, conventional current as moving dots, and any element
-can be pinned to a scope strip showing voltage and current over time. The simulator is a Modified
+switches and ground. Voltage shows as colour. Choose conventional current, electron flow or
+both to compare directions. The scopes always use conventional current. The simulator is a Modified
 Nodal Analysis engine with trapezoidal companion models (`src/sim/engine.ts`), linear elements only
 for now, verified against RC, LRC resonance and AC impedance cases. The board autosaves to
 `localStorage`. Hotkeys: W R C L V A S G for tools, Esc to select, Delete, Space to pause.
 
 **Theory** (`/circuits/learn`) – interactive explanations: Ohm's law, resistor/inductor/capacitor
-with phase and impedance plots, RC and RL step response, series and parallel.
+with phase and impedance plots, RC and RL step response, series and parallel. In the animated
+lessons the battery’s long plate is below the short plate. Conventional current leaves the long
+plate and travels right along the bottom wire. Electrons in that wire drift left. The markers
+illustrate direction at a scaled speed.
 
 **Signals** (`/signals`) – Fourier series as rotating epicycles converging on square, sawtooth and
 triangle waves, and a sine builder showing time and frequency domains side by side.

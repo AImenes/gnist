@@ -36,7 +36,7 @@ export function CapacitorSymbol({ x, y, rotate = 0, label }: { x: number; y: num
       <line x1={4} y1={0} x2={30} y2={0} stroke={stroke} strokeWidth={2} />
       <line x1={-4} y1={-12} x2={-4} y2={12} stroke={stroke} strokeWidth={3} />
       <line x1={4} y1={-12} x2={4} y2={12} stroke={stroke} strokeWidth={3} />
-      {label && <Label rotate={rotate}>{label}</Label>}
+      {label && <Label rotate={rotate} distance={rotate ? 24 : 16}>{label}</Label>}
     </g>
   )
 }
@@ -54,7 +54,7 @@ export function InductorSymbol({ x, y, rotate = 0, label }: { x: number; y: numb
       <line x1={-30} y1={0} x2={-20} y2={0} stroke={stroke} strokeWidth={2} />
       <line x1={20} y1={0} x2={30} y2={0} stroke={stroke} strokeWidth={2} />
       <path d={d} fill="none" stroke={stroke} strokeWidth={2} />
-      {label && <Label rotate={rotate}>{label}</Label>}
+      {label && <Label rotate={rotate} distance={rotate ? 24 : 16}>{label}</Label>}
     </g>
   )
 }
@@ -67,10 +67,13 @@ export function BatterySymbol({ x, y, rotate = 0, label }: { x: number; y: numbe
       <line x1={5} y1={0} x2={30} y2={0} stroke={stroke} strokeWidth={2} />
       <line x1={-5} y1={-14} x2={-5} y2={14} stroke={stroke} strokeWidth={2} />
       <line x1={5} y1={-7} x2={5} y2={7} stroke={stroke} strokeWidth={5} />
-      <text x={-14} y={-18} fontSize={12} fill="var(--text-muted)" textAnchor="middle" transform={`rotate(${-rotate} -14 -18)`}>
+      <text x={-16} y={-12} fontSize={12} fill="var(--text-muted)" textAnchor="middle" transform={`rotate(${-rotate} -16 -12)`}>
         +
       </text>
-      {label && <Label rotate={rotate}>{label}</Label>}
+      <text x={16} y={-12} fontSize={12} fill="var(--text-muted)" textAnchor="middle" transform={`rotate(${-rotate} 16 -12)`}>
+        −
+      </text>
+      {label && <Label rotate={rotate} distance={32}>{label}</Label>}
     </g>
   )
 }
@@ -96,17 +99,17 @@ export function SwitchSymbol({ x, y, rotate = 0, closed }: { x: number; y: numbe
   )
 }
 
-function Label({ children, rotate }: { children: string; rotate: number }) {
+function Label({ children, rotate, distance = 16 }: { children: string; rotate: number; distance?: number }) {
   // Keep the label upright regardless of the symbol rotation.
   return (
     <text
       x={0}
-      y={-16}
+      y={-distance}
       fontSize={13}
       fontWeight={600}
       fill="var(--text)"
       textAnchor="middle"
-      transform={`rotate(${-rotate} 0 -16)`}
+      transform={`rotate(${-rotate} 0 ${-distance})`}
       style={{ fontFamily: 'var(--serif)', fontStyle: 'italic' }}
     >
       {children}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FlowControl, type FlowMode } from '../../components/FlowControl'
 import { usePageHead } from '../../seo/usePageHead'
 import { useT } from '../../i18n'
 import { Slider } from '../../components/Slider'
@@ -16,6 +17,7 @@ type Mode = 'RC' | 'RL'
 
 export function StepResponse() {
   const { t, V } = useT()
+  const [flow, setFlow] = useState<FlowMode>('conventional')
   usePageHead('/circuits/step')
   const [mode, setMode] = useState<Mode>('RC')
   const [U, setU] = useState(9)
@@ -44,7 +46,11 @@ export function StepResponse() {
   const uNow = mode === 'RC' ? U * rise(tt) : U * fall(tt) // u across C or across L
   const iMax = U / R
 
-  const loop = 'M 90 60 H 390 V 220 H 90 Z'
+  const wires = [
+    [90, 170, 90, 220], [90, 220, 390, 220], [390, 220, 390, 170],
+    [390, 110, 390, 60], [390, 60, 310, 60], [250, 60, 190, 60],
+    [130, 60, 90, 60], [90, 60, 90, 110],
+  ] as const
   const dotCurrent = Math.min(5, (iNow / iMax) * 2.5)
 
   const curveMain = mode === 'RC' ? sample((x) => U * rise(x), 0, T_END, 200) : sample((x) => iMax * rise(x), 0, T_END, 200)
@@ -78,18 +84,19 @@ export function StepResponse() {
       <div className="two-col" style={{ marginTop: 18 }}>
         <div className="stack">
           <div className="viz">
-            <svg viewBox="0 0 480 280" role="img">
-              <path d={loop} fill="none" stroke="var(--text)" strokeWidth={2.5} strokeLinejoin="round" />
+            <FlowControl value={flow} onChange={setFlow} />
+            <svg viewBox="0 0 480 280" role="img" aria-label={t('circuits.rc.title')}>
+              <CurrentDots wires={wires} flow={flow} current={closed ? dotCurrent : 0} running={running} />
               <BatterySymbol x={90} y={140} rotate={-90} label={V} />
               <SwitchSymbol x={160} y={60} closed={closed} />
               <ResistorSymbol x={280} y={60} label="R" />
-              {mode === 'RC' ? <CapacitorSymbol x={390} y={140} rotate={90} label="C" /> : <InductorSymbol x={390} y={140} rotate={90} label="L" />}
+              {mode === 'RC' ? <CapacitorSymbol x={390} y={140} rotate={-90} label="C" /> : <InductorSymbol x={390} y={140} rotate={-90} label="L" />}
               {/* charge level indicator for the capacitor / field for inductor */}
               {mode === 'RC' ? (
                 <g>
-                  <rect x={404} y={110} width={10} height={60} fill="var(--bg-elev-2)" stroke="var(--border)" rx={3} />
-                  <rect x={404} y={110 + 60 * (1 - rise(tt))} width={10} height={60 * rise(tt)} fill="var(--blue)" rx={3} />
-                  <text x={409} y={186} fontSize={11} textAnchor="middle" fill="var(--blue)" style={{ fontFamily: 'var(--mono)' }}>
+                  <rect x={418} y={110} width={10} height={60} fill="var(--bg-elev-2)" stroke="var(--border)" rx={3} />
+                  <rect x={418} y={110 + 60 * (1 - rise(tt))} width={10} height={60 * rise(tt)} fill="var(--blue)" rx={3} />
+                  <text x={423} y={186} fontSize={11} textAnchor="middle" fill="var(--blue)" style={{ fontFamily: 'var(--mono)' }}>
                     {Math.round(rise(tt) * 100)}%
                   </text>
                 </g>
@@ -100,14 +107,13 @@ export function StepResponse() {
                   ))}
                 </g>
               )}
-              <CurrentDots d={loop} current={closed ? dotCurrent : 0} />
               <text x={240} y={250} fontSize={13} textAnchor="middle" fill="var(--text)" style={{ fontFamily: 'var(--mono)' }}>
                 t = {si(tt * tau, 's', 2)} = {tt.toFixed(1)} τ
               </text>
             </svg>
           </div>
           <p className="muted" style={{ fontSize: '0.9rem', margin: 0 }}>
-            {t('rc.switch')}. {t('rc.markers')}
+            {t('rc.switch')}. {t('rc.markers')} {mode === 'RC' && flow !== 'conventional' && t('rc.drift')}
           </p>
 
           <div className="viz">

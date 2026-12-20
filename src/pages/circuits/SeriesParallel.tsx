@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FlowControl, type FlowMode } from '../../components/FlowControl'
 import { usePageHead } from '../../seo/usePageHead'
 import { useT } from '../../i18n'
 import { Slider } from '../../components/Slider'
@@ -7,7 +8,7 @@ import { Readout } from '../../components/Readout'
 import { Intuition, TryThis } from '../../components/Callouts'
 import { Breadcrumb, PageNav } from '../../components/PageChrome'
 import { BatterySymbol, ResistorSymbol } from '../../viz/symbols'
-import { CurrentDots } from '../../viz/CurrentDots'
+import { CurrentDots, type Wire } from '../../viz/CurrentDots'
 import { si } from '../../lib/format'
 
 type Mode = 'series' | 'parallel'
@@ -15,6 +16,7 @@ const COLORS = ['var(--accent)', 'var(--blue)', 'var(--green)']
 
 export function SeriesParallel() {
   const { t, V } = useT()
+  const [flow, setFlow] = useState<FlowMode>('conventional')
   usePageHead('/circuits/series-parallel')
   const [mode, setMode] = useState<Mode>('series')
   const [U, setU] = useState(12)
@@ -30,9 +32,12 @@ export function SeriesParallel() {
   // Normalise dot speeds so the biggest circuit current looks "1.5".
   const scale = 1.5 / Math.max(Itot, 1e-9)
 
-  const seriesLoop = 'M 70 60 H 430 V 220 H 70 Z'
+  const seriesWires = [
+    [70, 170, 70, 220], [70, 220, 430, 220], [430, 220, 430, 60],
+    [430, 60, 370, 60], [310, 60, 280, 60], [220, 60, 190, 60],
+    [130, 60, 70, 60], [70, 60, 70, 110],
+  ] as const
   const branchX = [190, 290, 390]
-  const branchLoop = (x: number) => `M 70 220 V 60 H ${x} V 220 Z`
 
   return (
     <>
@@ -52,15 +57,15 @@ export function SeriesParallel() {
       <div className="two-col" style={{ marginTop: 18 }}>
         <div className="stack">
           <div className="viz">
-            <svg viewBox="0 0 480 280" role="img">
+            <FlowControl value={flow} onChange={setFlow} />
+            <svg viewBox="0 0 480 280" role="img" aria-label={t('circuits.sp.title')}>
               {mode === 'series' ? (
                 <>
-                  <path d={seriesLoop} fill="none" stroke="var(--text)" strokeWidth={2.5} strokeLinejoin="round" />
+                  <CurrentDots wires={seriesWires} flow={flow} current={Itot * scale} />
                   <BatterySymbol x={70} y={140} rotate={-90} label={V} />
                   {Rs.map((_, i) => (
                     <ResistorSymbol key={i} x={160 + i * 90} y={60} label={`R${i + 1}`} />
                   ))}
-                  <CurrentDots d={seriesLoop} current={Itot * scale} />
                   {Rs.map((_, i) => (
                     <text key={i} x={160 + i * 90} y={92} fontSize={12} textAnchor="middle" fill={COLORS[i]} style={{ fontFamily: 'var(--mono)' }}>
                       {si(perU[i], 'V')}
@@ -69,20 +74,27 @@ export function SeriesParallel() {
                 </>
               ) : (
                 <>
-                  <path d="M 70 60 H 390 M 70 220 H 390" fill="none" stroke="var(--text)" strokeWidth={2.5} />
-                  <path d="M 70 60 V 220" fill="none" stroke="var(--text)" strokeWidth={2.5} />
-                  {branchX.map((x) => (
-                    <line key={x} x1={x} y1={60} x2={x} y2={220} stroke="var(--text)" strokeWidth={2.5} />
-                  ))}
+                  {branchX.map((x, i) => {
+                    // Each rail segment carries the sum of the branches beyond it.
+                    const prev = i === 0 ? 70 : branchX[i - 1]
+                    const railI = perI.slice(i).reduce((sum, amps) => sum + amps, 0)
+                    const rails: Wire[] = [[prev, 220, x, 220], [x, 60, prev, 60]]
+                    if (i === 0) {
+                      rails.unshift([70, 170, 70, 220])
+                      rails.push([70, 60, 70, 110])
+                    }
+                    const branch: Wire[] = [[x, 220, x, 170], [x, 110, x, 60]]
+                    return (
+                      <g key={x}>
+                        <CurrentDots wires={rails} flow={flow} current={railI * scale} />
+                        <CurrentDots wires={branch} flow={flow} current={perI[i] * scale} />
+                        <ResistorSymbol x={x} y={140} rotate={90} label={`R${i + 1}`} />
+                      </g>
+                    )
+                  })}
                   <BatterySymbol x={70} y={140} rotate={-90} label={V} />
                   {branchX.map((x, i) => (
-                    <ResistorSymbol key={x} x={x} y={140} rotate={90} label={`R${i + 1}`} />
-                  ))}
-                  {branchX.map((x, i) => (
-                    <CurrentDots key={x} d={branchLoop(x)} current={perI[i] * scale} color={COLORS[i]} />
-                  ))}
-                  {branchX.map((x, i) => (
-                    <text key={x} x={x + 10} y={194} fontSize={12} fill={COLORS[i]} style={{ fontFamily: 'var(--mono)' }}>
+                    <text key={x} x={x + 14} y={194} fontSize={12} fill={COLORS[i]} style={{ fontFamily: 'var(--mono)' }}>
                       {si(perI[i], 'A')}
                     </text>
                   ))}

@@ -1,3 +1,4 @@
+import type { FlowMode } from '../../components/FlowControl'
 import { GRID, type Elem } from '../../sim/types'
 import { si } from '../../lib/format'
 
@@ -11,6 +12,7 @@ export type Palette = {
   neg: string
   text: string
   dot: string
+  electron: string
 }
 
 /** Read the board palette from CSS custom properties (must resolve to #rrggbb). */
@@ -27,6 +29,7 @@ export function readPalette(el: HTMLElement): Palette {
     neg: g('--lab-neg', '#ff4d4d'),
     text: g('--lab-text', '#c9d1d9'),
     dot: g('--lab-dot', '#ffc83d'),
+    electron: g('--blue', '#66ceff'),
   }
 }
 
@@ -49,6 +52,7 @@ export function voltColor(v: number, vmax: number, p: Palette): string {
   return mix(p.muted, v > 0 ? p.pos : p.neg, 0.25 + 0.75 * t)
 }
 
+export const DOT_SPACING = 14
 export const SYM = 36 // symbol length in px
 
 export type DrawOpts = {
@@ -60,6 +64,7 @@ export type DrawOpts = {
   selected: boolean
   hover: boolean
   iec: boolean
+  flow: FlowMode
   dotOffset: number
   preview?: boolean
 }
@@ -263,17 +268,23 @@ export function drawElem(ctx: CanvasRenderingContext2D, e: Elem, o: DrawOpts) {
     }
   }
 
-  // current dots
+  // The local x axis goes from terminal 1 to 2, matching the solver's signed I.
   if (!o.preview && Math.abs(o.i) > 1e-7) {
-    const spacing = 14
-    ctx.fillStyle = o.p.dot
-    let off = o.dotOffset % spacing
-    if (off < 0) off += spacing
-    for (let x = -h + off; x <= h; x += spacing) {
-      ctx.beginPath()
-      ctx.arc(x, 0, 2.4, 0, Math.PI * 2)
-      ctx.fill()
+    const lane = o.flow === 'both' ? 3.5 : 0
+    const markers = (electron: boolean) => {
+      const phase = electron ? -o.dotOffset : o.dotOffset
+      ctx.fillStyle = electron ? o.p.electron : o.p.dot
+      for (let x = -h + (phase + DOT_SPACING) % DOT_SPACING; x <= h; x += DOT_SPACING) {
+        // Only draw charge carriers on the leads of sources and capacitors.
+        if ((e.type === 'capacitor' || e.type === 'dc') && Math.abs(x) < 8) continue
+        if (e.type === 'ac' && Math.abs(x) < 14) continue
+        ctx.beginPath()
+        ctx.arc(x, electron ? -lane : lane, 2.4, 0, Math.PI * 2)
+        ctx.fill()
+      }
     }
+    if (o.flow !== 'electrons') markers(false)
+    if (o.flow !== 'conventional') markers(true)
   }
   ctx.restore()
 

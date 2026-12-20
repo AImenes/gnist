@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '../../components/L'
+import { FlowControl, type FlowMode } from '../../components/FlowControl'
 import { usePageHead } from '../../seo/usePageHead'
 import { useT } from '../../i18n'
 import type { StringKey } from '../../i18n/strings'
@@ -59,6 +60,7 @@ function ToolIcon({ tool }: { tool: Tool }) {
 
 export function CircuitLab() {
   const { t, V, lang } = useT()
+  const [flow, setFlow] = useState<FlowMode>('conventional')
   usePageHead('/circuits')
   const [elems, setElems] = useState<Elem[]>(EXAMPLES.lrc)
   const [scopeIds, setScopeIds] = useState<string[]>([])
@@ -148,6 +150,7 @@ export function CircuitLab() {
     const onKey = (ev: KeyboardEvent) => {
       const tgt = ev.target as HTMLElement
       if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'SELECT' || tgt.tagName === 'TEXTAREA')) return
+      if (ev.key === ' ' && tgt?.closest('button')) return
       if (ev.key === 'Escape') setTool('select')
       else if (ev.key === 'Delete' || ev.key === 'Backspace') {
         if (selectedId) {
@@ -245,6 +248,7 @@ export function CircuitLab() {
         </div>
       </div>
 
+      <FlowControl value={flow} onChange={setFlow} />
       <div className="lab-main">
         <div className="lab-board-wrap">
           <Board
@@ -256,7 +260,8 @@ export function CircuitLab() {
             onSelect={setSelectedId}
             resultRef={resultRef}
             vmax={vmax}
-            currentSpeed={currentSpeed}
+            currentSpeed={running ? currentSpeed : 0}
+            flow={flow}
             iec={lang === 'nb'}
           />
           {error && <div className="lab-error">⚠ {t('lab.error.singular')}</div>}
@@ -354,9 +359,16 @@ export function CircuitLab() {
             <div>
               <span className="sw" style={{ background: 'var(--lab-neg)' }} /> {t('lab.legend.neg')}
             </div>
-            <div>
-              <span className="sw" style={{ background: 'var(--lab-dot)', borderRadius: '50%' }} /> {t('lab.legend.dots')}
-            </div>
+            {flow !== 'electrons' && (
+              <div>
+                <span className="sw" style={{ background: 'var(--lab-dot)', borderRadius: '50%' }} /> {t('lab.legend.dots')}
+              </div>
+            )}
+            {flow !== 'conventional' && (
+              <div>
+                <span className="sw" style={{ background: 'var(--blue)', borderRadius: '50%' }} /> {t('lab.legend.electrons')}
+              </div>
+            )}
           </div>
         </aside>
       </div>

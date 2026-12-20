@@ -80,8 +80,17 @@ const en = {
   'ohm.intuition':
     'Think of a water hose. Voltage is the pressure from the tap, current is how much water comes out, and resistance is how narrow the hose is. Squeeze the hose (more resistance) and less water flows for the same pressure.',
   'ohm.try':
-    'Lock current and increase the resistance. The battery must push harder to keep the same flow. Then lock voltage: more resistance means fewer dots moving through the loop.',
-  'ohm.dots': 'The moving dots show conventional current: speed and density scale with the current.',
+    'Select Both and follow the bottom wire. Keep the voltage at 9 V and double the resistance from 100 Ω to 200 Ω. What happens to the current and the speed of both sets of markers?',
+  'flow.view': 'Show charge flow',
+  'flow.conventional': 'Conventional current',
+  'flow.electrons': 'Electron flow',
+  'flow.both': 'Both',
+  'ohm.diagram': 'Ohm’s law circuit with the positive battery terminal below the negative terminal',
+  'ohm.conventional': 'The + markers show conventional current I. It leaves the battery at the long plate (+) and flows right along the bottom wire.',
+  'ohm.electrons': 'Electrons carry negative charge. They drift left along the bottom wire, opposite the current arrow I.',
+  'ohm.both': 'On the bottom wire, I points right and electrons drift left. The + markers show how a positive charge would move. Both views describe the same current.',
+  'ohm.zero': 'At zero current there is no net electron drift. The arrow marks the positive reference direction for I.',
+  'rc.drift': 'Electrons gather on one plate and leave the other. They do not cross the gap.',
   'ohm.power': 'Power dissipated in the resistor as heat',
 
   // Components page
@@ -215,7 +224,8 @@ const en = {
   'lab.legend': 'Reading the board',
   'lab.legend.pos': 'positive voltage',
   'lab.legend.neg': 'negative voltage',
-  'lab.legend.dots': 'conventional current, speed ∝ I',
+  'lab.legend.dots': 'conventional current I',
+  'lab.legend.electrons': 'electron drift, opposite to I',
   'lab.error.singular': 'The circuit cannot be solved: a source is shorted or two sources fight each other.',
   'lab.empty': 'Empty board. Pick a tool above and drag to draw, or load an example.',
   'notfound.title': 'Nothing on this node',
@@ -335,8 +345,17 @@ const nb: Record<StringKey, string> = {
   'ohm.intuition':
     'Tenk på en hageslange. Spenning er trykket fra kranen, strøm er hvor mye vann som kommer ut, og motstand er hvor trang slangen er. Klem på slangen (mer motstand) og mindre vann flyter ved samme trykk.',
   'ohm.try':
-    'Lås strømmen og øk motstanden. Batteriet må dytte hardere for å holde samme flyt. Lås så spenningen: mer motstand gir færre prikker som beveger seg gjennom sløyfen.',
-  'ohm.dots': 'Prikkene viser konvensjonell strømretning: fart og tetthet skalerer med strømmen.',
+    'Velg Begge og følg den nederste ledningen. Hold spenningen på 9 V og doble motstanden fra 100 Ω til 200 Ω. Hva skjer med strømmen og farten til pluss- og minusmerkene?',
+  'flow.view': 'Vis ladningsflyt',
+  'flow.conventional': 'Konvensjonell strøm',
+  'flow.electrons': 'Elektronflyt',
+  'flow.both': 'Begge',
+  'ohm.diagram': 'Krets for Ohms lov med batteriets plusspol under minuspolen',
+  'ohm.conventional': 'Plussmerkene følger den konvensjonelle strømretningen. Strømmen I går ut fra den lange batteriplaten (+) og mot høyre i den nederste ledningen.',
+  'ohm.electrons': 'Elektroner har negativ ladning. I den nederste ledningen beveger de seg mot venstre, motsatt av strømpilen I.',
+  'ohm.both': 'To måter å vise den samme strømmen på. Nederst peker I mot høyre, mens elektronene beveger seg mot venstre. Plussmerkene viser hvilken vei en positiv ladning ville gått.',
+  'ohm.zero': 'Når strømmen er null, har elektronene ingen netto driftshastighet. Pilen viser hvilken retning som regnes som positiv for I.',
+  'rc.drift': 'Elektroner samler seg på den ene platen og forlater den andre. De krysser ikke gapet.',
   'ohm.power': 'Effekt som avsettes som varme i motstanden',
 
   'comp.lead':
@@ -463,7 +482,8 @@ const nb: Record<StringKey, string> = {
   'lab.legend': 'Slik leser du brettet',
   'lab.legend.pos': 'positiv spenning',
   'lab.legend.neg': 'negativ spenning',
-  'lab.legend.dots': 'konvensjonell strøm, fart ∝ I',
+  'lab.legend.dots': 'konvensjonell strøm I',
+  'lab.legend.electrons': 'elektronflyt, motsatt av I',
   'lab.error.singular': 'Kretsen kan ikke løses: en kilde er kortsluttet, eller to kilder kjemper mot hverandre.',
   'lab.empty': 'Tomt brett. Velg et verktøy over og dra for å tegne, eller last inn et eksempel.',
   'notfound.title': 'Ingenting på denne noden',

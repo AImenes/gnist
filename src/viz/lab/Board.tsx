@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
+import type { FlowMode } from '../../components/FlowControl'
 import { DEFAULTS, GRID, newId, type Elem, type ElemType } from '../../sim/types'
 import type { SimResult } from '../../sim/engine'
-import { drawElem, hitTest, readPalette, type Palette } from './draw'
+import { DOT_SPACING, drawElem, hitTest, readPalette, type Palette } from './draw'
 
 export type Tool = 'select' | ElemType
 
@@ -20,6 +21,7 @@ type Props = {
   resultRef: MutableRefObject<SimResult | null>
   vmax: number
   currentSpeed: number
+  flow: FlowMode
   iec: boolean
   minHeight?: number
 }
@@ -43,7 +45,7 @@ function fitCircuit(elems: Elem[], w: number, h: number) {
   return { w, h, scale, left: (w - (x1 + x2) * scale) / 2, top: (h - (y1 + y2) * scale) / 2 }
 }
 
-export function Board({ elems, onChange, tool, selectedId, onSelect, resultRef, vmax, currentSpeed, iec, minHeight = 420 }: Props) {
+export function Board({ elems, onChange, tool, selectedId, onSelect, resultRef, vmax, currentSpeed, flow, iec, minHeight = 420 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const size = useRef({ w: 800, h: minHeight, scale: 1, left: 0, top: 0 })
@@ -51,8 +53,8 @@ export function Board({ elems, onChange, tool, selectedId, onSelect, resultRef, 
   const drag = useRef<Drag>({ kind: 'none' })
   const [hoverId, setHoverId] = useState<string | null>(null)
   const dotOffsets = useRef(new Map<string, number>())
-  const latest = useRef({ elems, selectedId, hoverId, tool, vmax, currentSpeed, iec })
-  latest.current = { elems, selectedId, hoverId, tool, vmax, currentSpeed, iec }
+  const latest = useRef({ elems, selectedId, hoverId, tool, vmax, currentSpeed, flow, iec })
+  latest.current = { elems, selectedId, hoverId, tool, vmax, currentSpeed, flow, iec }
   const [, force] = useState(0)
 
   // size to container
@@ -119,21 +121,24 @@ export function Board({ elems, onChange, tool, selectedId, onSelect, resultRef, 
 
     ctx.translate(left, top)
     ctx.scale(scale, scale)
-    const { elems, selectedId, hoverId, vmax, currentSpeed, iec } = latest.current
+    const { elems, selectedId, hoverId, vmax, currentSpeed, flow, iec } = latest.current
     const res = resultRef.current
     for (const e of elems) {
       const [v1, v2] = res?.volts.get(e.id) ?? [0, 0]
       const i = res?.amps.get(e.id) ?? 0
-      const off = (dotOffsets.current.get(e.id) ?? 0) + i * currentSpeed * 160 * dt
+      // Stay below half the spacing per frame to prevent apparent reversal.
+      const limit = DOT_SPACING * 0.4
+      const delta = Math.min(limit, Math.max(-limit, i * currentSpeed * 160 * dt))
+      const off = ((dotOffsets.current.get(e.id) ?? 0) + delta) % DOT_SPACING
       dotOffsets.current.set(e.id, off)
-      drawElem(ctx, e, { v1, v2, i, vmax, p, selected: e.id === selectedId, hover: e.id === hoverId && e.id !== selectedId, iec, dotOffset: off })
+      drawElem(ctx, e, { v1, v2, i, vmax, p, selected: e.id === selectedId, hover: e.id === hoverId && e.id !== selectedId, iec, flow, dotOffset: off })
     }
     const d = drag.current
     if (d.kind === 'place') {
       const [ex, ey] = d.type === 'ground' ? [d.sx, d.sy + 2] : ortho(d.sx, d.sy, d.ex, d.ey)
       if (ex !== d.sx || ey !== d.sy) {
         const pe: Elem = { id: 'preview', type: d.type, x1: d.sx, y1: d.sy, x2: ex, y2: ey, value: 0, closed: false }
-        drawElem(ctx, pe, { v1: 0, v2: 0, i: 0, vmax, p, selected: false, hover: false, iec, dotOffset: 0, preview: true })
+        drawElem(ctx, pe, { v1: 0, v2: 0, i: 0, vmax, p, selected: false, hover: false, iec, flow, dotOffset: 0, preview: true })
       }
     }
   }
