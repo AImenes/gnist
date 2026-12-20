@@ -41,7 +41,7 @@ export function Spectrum({ bars, xMax, hMax, width = 640, height = 200, xLabel, 
         </text>
       ))}
       {xLabel && (
-        <text x={PAD.l + w} y={height - 10} dy={-14} fontSize={11} textAnchor="end" fontWeight={600} fill="var(--text)">
+        <text x={PAD.l + w} y={PAD.t + 10} fontSize={11} textAnchor="end" fontWeight={600} fill="var(--text)">
           {xLabel}
         </text>
       )}

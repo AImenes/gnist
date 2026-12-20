@@ -1,55 +1,39 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { useMatch } from 'react-router-dom'
 import { Link, NavLink } from './L'
 import { useT } from '../i18n'
 
-function useTheme() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
-  // Read the real theme after hydration so server and client markup match.
-  useEffect(() => {
-    const attr = document.documentElement.dataset.theme
-    if (attr === 'light' || attr === 'dark') setTheme(attr)
-    else if (window.matchMedia?.('(prefers-color-scheme: light)').matches) setTheme('light')
-  }, [])
-  const toggle = () => {
-    const next = theme === 'dark' ? 'light' : 'dark'
-    setTheme(next)
-    document.documentElement.dataset.theme = next
-    try {
-      localStorage.setItem('gnist.theme', next)
-    } catch {
-      /* ignore */
-    }
-  }
-  return toggle
-}
+const repo = 'https://github.com/AImenes/gnist'
 
-export function SparkLogo() {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M36 6 L18 36 H31 L27 58 L46 26 H33 Z" fill="var(--accent)" stroke="var(--accent-strong)" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  )
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
+  document.documentElement.dataset.theme = next
+  try {
+    localStorage.setItem('gnist.theme', next)
+  } catch {
+    /* The theme still works when storage is disabled. */
+  }
 }
 
 export function Layout({ children }: { children: ReactNode }) {
   const { t, lang, setLang } = useT()
-  const toggleTheme = useTheme()
+  const inTheory = useMatch('/:lang/circuits/:topic')
 
   return (
     <div className="site">
       <header className="header">
         <div className="header-inner">
           <Link to="/" className="brand" aria-label="Gnist">
-            <SparkLogo />
+            <img src="/spark.svg" alt="" width="42" height="42" />
             <span className="brand-name">{t('app.name')}</span>
-            <span className="brand-tag">{t('app.tagline')}</span>
           </Link>
-          <nav className="nav" aria-label="main">
+          <nav className="nav" aria-label={t('nav.main')}>
+            <NavLink to="/" end>{t('nav.home')}</NavLink>
             <NavLink to="/circuits" end>
               {t('nav.circuits')}
             </NavLink>
             <NavLink to="/signals">{t('nav.signals')}</NavLink>
-            <NavLink to="/circuits/learn">{t('nav.learn')}</NavLink>
+            <NavLink to="/circuits/learn" className={inTheory ? 'active' : undefined}>{t('nav.learn')}</NavLink>
           </nav>
           <div className="header-right">
             <div className="seg lang-toggle" role="group" aria-label={t('nav.lang')}>
@@ -60,7 +44,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 EN
               </button>
             </div>
-            <button className="btn icon-btn theme-btn" aria-label="Toggle light/dark" title="Light / dark" onClick={toggleTheme}>
+            <button className="btn icon-btn theme-btn" aria-label={t('nav.theme')} title={t('nav.theme')} onClick={toggleTheme}>
               <svg className="ic-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                 <circle cx="12" cy="12" r="4" fill="currentColor" />
                 <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -78,11 +62,16 @@ export function Layout({ children }: { children: ReactNode }) {
       <footer className="footer">
         <div className="footer-inner">
           <span className="footer-left">
-            <SparkLogo /> gnist.tools
+            <img src="/spark.svg" alt="" width="22" height="22" /> gnist.tools
           </span>
           <span>{t('footer.note')}</span>
+          <a href={repo}>GitHub ↗</a>
+          <a href="https://www.youtube.com/@GnistTools">YouTube ↗</a>
           <span className="footer-right">
-            v{__APP_VERSION__} · Oslo
+            <a href={`${repo}/tree/${encodeURIComponent(__GIT_TAG__)}`}>{__GIT_TAG__}</a>
+            {__GIT_COMMIT__ && (
+              <> · <a href={`${repo}/commit/${__GIT_COMMIT__}`} title={__GIT_COMMIT__}>{__GIT_COMMIT__.slice(0, 7)}</a></>
+            )}
           </span>
         </div>
       </footer>

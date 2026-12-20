@@ -300,7 +300,7 @@ export function drawElem(ctx: CanvasRenderingContext2D, e: Elem, o: DrawOpts) {
     const lx = mx + nx * 20 * flip
     const ly = my + ny * 20 * flip
     ctx.fillStyle = o.selected ? o.p.accent : o.p.text
-    ctx.font = '11px var(--mono), ui-monospace, monospace'
+    ctx.font = '12px "JetBrains Mono Variable", ui-monospace, monospace'
     ctx.textAlign = Math.abs(nx) > 0.5 ? (nx * flip > 0 ? 'left' : 'right') : 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(label, lx, ly)

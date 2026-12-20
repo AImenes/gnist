@@ -60,11 +60,12 @@ function ToolIcon({ tool }: { tool: Tool }) {
 export function CircuitLab() {
   const { t, V, lang } = useT()
   usePageHead('/circuits')
-  const saved = useMemo(load, [])
-  const [elems, setElems] = useState<Elem[]>(() => saved?.elems ?? EXAMPLES.lrc())
-  const [scopeIds, setScopeIds] = useState<string[]>(() => saved?.scopes ?? [])
+  const [elems, setElems] = useState<Elem[]>(EXAMPLES.lrc)
+  const [scopeIds, setScopeIds] = useState<string[]>([])
+  const [restored, setRestored] = useState(false)
   const [tool, setTool] = useState<Tool>('select')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [boardKey, setBoardKey] = useState(0)
   const [running, setRunning] = useState(true)
   const [simSpeed, setSimSpeed] = useState(0.05)
   const [currentSpeed, setCurrentSpeed] = useState(1)
@@ -78,14 +79,25 @@ export function CircuitLab() {
   const live = useRef({ elems, running, simSpeed, scopeIds })
   live.current = { elems, running, simSpeed, scopeIds }
 
-  // autosave
+  // Hydrate the prerendered example before restoring the visitor's own board.
   useEffect(() => {
+    const saved = load()
+    if (saved) {
+      setElems(saved.elems)
+      setScopeIds(saved.scopes)
+      setBoardKey(1)
+    }
+    setRestored(true)
+  }, [])
+
+  useEffect(() => {
+    if (!restored) return
     try {
       localStorage.setItem(STORAGE, JSON.stringify({ elems, scopes: scopeIds }))
     } catch {
       /* ignore */
     }
-  }, [elems, scopeIds])
+  }, [restored, elems, scopeIds])
 
   // drop scopes of deleted elements
   useEffect(() => {
@@ -171,6 +183,7 @@ export function CircuitLab() {
     const ex = EXAMPLES[key]
     if (!ex) return
     setElems(ex())
+    setBoardKey(k => k + 1)
     setScopeIds([])
     setSelectedId(null)
     buffers.current.clear()
@@ -182,6 +195,7 @@ export function CircuitLab() {
   }
   const clearBoard = () => {
     setElems([])
+    setBoardKey(k => k + 1)
     setScopeIds([])
     setSelectedId(null)
     buffers.current.clear()
@@ -234,6 +248,7 @@ export function CircuitLab() {
       <div className="lab-main">
         <div className="lab-board-wrap">
           <Board
+            key={boardKey}
             elems={elems}
             onChange={setElems}
             tool={tool}

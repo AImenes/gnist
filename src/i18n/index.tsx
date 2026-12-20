@@ -29,15 +29,18 @@ export function detectLang(): Lang {
 export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
   const navigate = useNavigate()
   const location = useLocation()
+  const isRoot = location.pathname === '/'
 
   useEffect(() => {
+    // The English prerender at "/" must not overwrite a saved choice before detection.
+    if (isRoot) return
     document.documentElement.lang = lang
     try {
       localStorage.setItem('gnist.lang', lang)
     } catch {
       /* ignore */
     }
-  }, [lang])
+  }, [lang, isRoot])
 
   const setLang = useCallback(
     (l: Lang) => {

@@ -4,8 +4,8 @@
   "description": "Learn circuit theory and signal theory by seeing it.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0d10",
-  "theme_color": "#0b0d10",
+  "background_color": "#0b111b",
+  "theme_color": "#0b111b",
   "icons": [
     {
       "src": "/spark.svg",

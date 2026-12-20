@@ -2,7 +2,10 @@ import React from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
+import '@fontsource-variable/sora'
+import '@fontsource-variable/jetbrains-mono'
 import './styles/global.css'
+import './styles/home.css'
 
 const root = document.getElementById('root')!
 const app = (

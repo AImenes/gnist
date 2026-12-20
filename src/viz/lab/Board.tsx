@@ -29,10 +29,24 @@ function ortho(fx: number, fy: number, tx: number, ty: number): [number, number]
   return Math.abs(tx - fx) >= Math.abs(ty - fy) ? [tx, fy] : [fx, ty]
 }
 
+/** Fit on load and resize only. Moving an element must not shift the grid under the pointer. */
+function fitCircuit(elems: Elem[], w: number, h: number) {
+  if (!elems.length) return { w, h, scale: 1, left: 0, top: 0 }
+  const xs = elems.flatMap(e => [e.x1, e.x2])
+  const ys = elems.flatMap(e => [e.y1, e.y2])
+  // Vertical components have value labels to their right.
+  const x1 = Math.min(...xs) * GRID - 32
+  const x2 = Math.max(...xs) * GRID + 76
+  const y1 = Math.min(...ys) * GRID - 40
+  const y2 = Math.max(...ys) * GRID + 40
+  const scale = Math.min(1, w / (x2 - x1), h / (y2 - y1))
+  return { w, h, scale, left: (w - (x1 + x2) * scale) / 2, top: (h - (y1 + y2) * scale) / 2 }
+}
+
 export function Board({ elems, onChange, tool, selectedId, onSelect, resultRef, vmax, currentSpeed, iec, minHeight = 420 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const size = useRef({ w: 800, h: minHeight })
+  const size = useRef({ w: 800, h: minHeight, scale: 1, left: 0, top: 0 })
   const palette = useRef<Palette | null>(null)
   const drag = useRef<Drag>({ kind: 'none' })
   const [hoverId, setHoverId] = useState<string | null>(null)
@@ -47,9 +61,10 @@ export function Board({ elems, onChange, tool, selectedId, onSelect, resultRef, 
     const canvas = canvasRef.current
     if (!wrap || !canvas) return
     const ro = new ResizeObserver(() => {
-      const w = Math.max(320, wrap.clientWidth)
+      const w = wrap.clientWidth
+      if (!w) return
       const h = Math.max(minHeight, wrap.clientHeight)
-      size.current = { w, h }
+      size.current = fitCircuit(latest.current.elems, w, h)
       const dpr = window.devicePixelRatio || 1
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
@@ -89,18 +104,21 @@ export function Board({ elems, onChange, tool, selectedId, onSelect, resultRef, 
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const p = palette.current ?? (palette.current = readPalette(canvas))
-    const { w, h } = size.current
+    const { w, h, scale, left, top } = size.current
     const dpr = window.devicePixelRatio || 1
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.fillStyle = p.bg
     ctx.fillRect(0, 0, w, h)
     // perfboard dots
     ctx.fillStyle = p.grid
-    for (let x = GRID; x < w; x += GRID)
-      for (let y = GRID; y < h; y += GRID) {
+    const gap = GRID * scale * Math.ceil(0.5 / scale)
+    for (let x = left % gap; x < w; x += gap)
+      for (let y = top % gap; y < h; y += gap) {
         ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5)
       }
 
+    ctx.translate(left, top)
+    ctx.scale(scale, scale)
     const { elems, selectedId, hoverId, vmax, currentSpeed, iec } = latest.current
     const res = resultRef.current
     for (const e of elems) {
@@ -122,8 +140,9 @@ export function Board({ elems, onChange, tool, selectedId, onSelect, resultRef, 
 
   const toGrid = (ev: React.PointerEvent): [number, number, number, number] => {
     const rect = canvasRef.current!.getBoundingClientRect()
-    const px = ev.clientX - rect.left
-    const py = ev.clientY - rect.top
+    const { scale, left, top } = size.current
+    const px = (ev.clientX - rect.left - left) / scale
+    const py = (ev.clientY - rect.top - top) / scale
     return [px, py, Math.round(px / GRID), Math.round(py / GRID)]
   }
 
@@ -146,7 +165,7 @@ export function Board({ elems, onChange, tool, selectedId, onSelect, resultRef, 
           return
         }
       }
-      const hit = hitTest(elems, px, py)
+      const hit = hitTest(elems, px, py, (ev.pointerType === 'touch' ? 12 : 7) / size.current.scale)
       if (hit) {
         onSelect(hit.id)
         drag.current = { kind: 'move', id: hit.id, sx: gx, sy: gy, orig: { ...hit }, moved: false }

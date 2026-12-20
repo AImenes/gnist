@@ -60,9 +60,9 @@ export function OpAmp() {
         </ol>
       </div>
 
-      <div className="seg" style={{ marginTop: 16 }}>
+      <div className="seg opamp-modes" style={{ marginTop: 16 }}>
         {CFGS.map((c) => (
-          <button key={c} className={cfg === c ? 'active' : ''} onClick={() => setCfg(c)}>
+          <button key={c} aria-pressed={cfg === c} className={cfg === c ? 'active' : ''} onClick={() => setCfg(c)}>
             {t(`opamp.cfg.${c}` as const)}
           </button>
         ))}

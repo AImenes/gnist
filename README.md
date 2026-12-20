@@ -1,6 +1,6 @@
 # Gnist ⚡
 
-**Se det. Forstå det.** · *See it. Understand it.*
+**Elektronikk i bevegelse.** · *Electronics in motion.*
 
 Gnist is an interactive, bilingual (Norwegian / English) learning tool for electronics.
 It is built for students who understand things by watching them move: turn a knob, see
@@ -25,7 +25,7 @@ Other scripts:
 
 ## What is in it
 
-Two tracks, chosen from the front page. Every page exists in Norwegian (`/nb/…`) and English (`/en/…`).
+The homepage has a playable Fourier demo and three starting points. Every page exists in Norwegian (`/nb/…`) and English (`/en/…`).
 
 **Circuit lab** (`/circuits`) – the core. A Falstad-style drawing board: pick a tool, drag on the grid,
 and the circuit runs as you draw. Wires, resistors, capacitors, inductors, batteries, AC sources,
@@ -40,6 +40,7 @@ with phase and impedance plots, RC and RL step response, series and parallel.
 
 **Signals** (`/signals`) – Fourier series as rotating epicycles converging on square, sawtooth and
 triangle waves, and a sine builder showing time and frequency domains side by side.
+The sound button plays the same Fourier coefficients at a 220 Hz fundamental through Web Audio.
 
 ## Deploy (gnist.tools on Cloudflare Workers)
 
@@ -56,6 +57,9 @@ redirect as a loop.
   (copy lives in `src/seo/pages.ts`). The client hydrates the prerendered markup.
 - `html_handling: drop-trailing-slash` keeps canonical URLs without a trailing slash.
 - Production branch is `main`. Every merge to `main` builds and deploys.
+- The footer links to the nearest reachable version tag and the build commit. Keep the
+  `package.json` version in sync with the `vX.Y.Z` tag for shallow builds without tags.
+  Without Git metadata, the build uses the Cloudflare commit SHA when available.
 - The custom domain `gnist.tools` is attached under the Worker's Domains tab.
 
 ## Conventions

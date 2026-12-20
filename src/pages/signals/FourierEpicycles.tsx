@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { usePageHead } from '../../seo/usePageHead'
 import { useT } from '../../i18n'
 import { Slider } from '../../components/Slider'
 import { Formula, Op } from '../../components/Formula'
 import { Intuition, TryThis } from '../../components/Callouts'
 import { Breadcrumb, PageNav } from '../../components/PageChrome'
-import { Epicycles } from '../../viz/Epicycles'
+import { useLocation } from 'react-router-dom'
+import { WaveAudio } from '../../components/WaveAudio'
+import { Epicycles, usePlayback } from '../../viz/Epicycles'
 import { Spectrum } from '../../viz/Spectrum'
 import { fourierTerms, type WaveKind } from '../../lib/fourier'
 
@@ -15,9 +17,13 @@ export function FourierEpicycles() {
   const { t } = useT()
   usePageHead('/signals/fourier')
   const [kind, setKind] = useState<WaveKind>('square')
+  const initialCount = useLocation().state?.count
   const [count, setCount] = useState(3)
+  useEffect(() => {
+    if (Number.isInteger(initialCount) && initialCount >= 1 && initialCount <= MAX_TERMS) setCount(initialCount)
+  }, [initialCount])
   const [omega, setOmega] = useState(1.2)
-  const [running, setRunning] = useState(true)
+  const [running, togglePlayback] = usePlayback()
   const [showTarget, setShowTarget] = useState(true)
   const [resetKey, setResetKey] = useState(0)
 
@@ -40,24 +46,25 @@ export function FourierEpicycles() {
       <div className="toolbar" style={{ marginTop: 10 }}>
         <div className="seg">
           {kinds.map(({ k, label }) => (
-            <button key={k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>
+            <button key={k} aria-pressed={kind === k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>
               {label}
             </button>
           ))}
         </div>
-        <button className="btn small" onClick={() => setRunning(!running)}>
+        <button className="btn small" onClick={togglePlayback}>
           {running ? '❚❚ ' + t('common.pause') : '▶ ' + t('common.play')}
         </button>
+        <WaveAudio terms={terms} />
         <button className="btn small" onClick={() => setResetKey((k) => k + 1)}>
           ↺ {t('common.reset')}
         </button>
-        <button className={'btn small' + (showTarget ? ' active' : '')} onClick={() => setShowTarget(!showTarget)}>
+        <button className={'btn small' + (showTarget ? ' active' : '')} aria-pressed={showTarget} onClick={() => setShowTarget(!showTarget)}>
           {t('fourier.target')}
         </button>
       </div>
 
       <div className="viz" style={{ marginTop: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px 0' }} className="legend">
+        <div style={{ justifyContent: 'space-between', padding: '10px 14px' }} className="legend">
           <span style={{ ['--c' as string]: 'var(--accent)' }}>{t('fourier.circles')}</span>
           <span style={{ ['--c' as string]: 'var(--blue)' }}>{t('fourier.trace')}</span>
         </div>
