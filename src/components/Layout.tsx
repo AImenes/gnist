@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useMatch } from 'react-router-dom'
+import { useMatch } from 'react-router'
 import { Link, NavLink } from './L'
 import { useT } from '../i18n'
 

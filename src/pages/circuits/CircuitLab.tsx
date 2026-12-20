@@ -389,7 +389,7 @@ export function CircuitLab() {
 }
 
 /** Live voltage/current readout for the selected element, updated on a timer rather than per frame. */
-function Readings({ e, resultRef, V }: { e: Elem; resultRef: React.MutableRefObject<SimResult | null>; V: string }) {
+function Readings({ e, resultRef, V }: { e: Elem; resultRef: React.RefObject<SimResult | null>; V: string }) {
   const [, tick] = useState(0)
   useEffect(() => {
     const id = setInterval(() => tick((n) => n + 1), 120)

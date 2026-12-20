@@ -8,8 +8,10 @@ the current change, add a harmonic and watch the square wave sharpen.
 
 ## Run it locally
 
+Use Node.js 26 LTS as specified in `.node-version`.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -22,7 +24,7 @@ Other scripts:
 | `npm run build`     | Typecheck and build a static site into `dist/` |
 | `npm run preview`   | Serve the built site locally                   |
 | `npm run typecheck` | TypeScript only                                |
-| `npm test`          | Check lab examples, polarity and branch currents |
+| `npm test`          | Check circuit examples and prerendered routes in both languages |
 
 ## What is in it
 

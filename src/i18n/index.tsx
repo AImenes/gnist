@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { strings, type Lang, type StringKey } from './strings'
 
 type Ctx = {
@@ -14,14 +14,14 @@ const LangContext = createContext<Ctx | null>(null)
 
 /** Preferred language from a stored choice, else the browser locale. Client only. */
 export function detectLang(): Lang {
+  if (typeof window === 'undefined') return 'en'
   try {
-    const stored = localStorage.getItem('gnist.lang')
+    const stored = window.localStorage.getItem('gnist.lang')
     if (stored === 'nb' || stored === 'en') return stored
   } catch {
     /* ignore */
   }
-  const nav = (typeof navigator !== 'undefined' && navigator.language) || ''
-  const l = nav.toLowerCase()
+  const l = window.navigator.language.toLowerCase()
   return l.startsWith('nb') || l.startsWith('nn') || l.startsWith('no') ? 'nb' : 'en'
 }
 

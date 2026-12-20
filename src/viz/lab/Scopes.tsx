@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MutableRefObject } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { si } from '../../lib/format'
 import { readPalette } from './draw'
 
@@ -20,7 +20,7 @@ export function pushSample(b: ScopeBuffer, v: number, i: number) {
 type Props = {
   id: string
   label: string
-  buffers: MutableRefObject<Map<string, ScopeBuffer>>
+  buffers: RefObject<Map<string, ScopeBuffer>>
   onRemove: () => void
   vLabel: string
   iLabel: string

@@ -1,5 +1,5 @@
 import { renderToString } from 'react-dom/server'
-import { StaticRouter } from 'react-router-dom/server'
+import { StaticRouter } from 'react-router'
 import App from './App'
 import { HeadContext, headTags, type HeadMeta } from './seo/head'
 import { ROUTES } from './seo/pages'
@@ -11,7 +11,7 @@ export function render(url: string): { html: string; head: string; lang: string 
   const collector: { meta: HeadMeta | null } = { meta: null }
   const html = renderToString(
     <HeadContext.Provider value={collector}>
-      <StaticRouter location={url} future={{ v7_relativeSplatPath: true }}>
+      <StaticRouter location={url}>
         <App />
       </StaticRouter>
     </HeadContext.Provider>,

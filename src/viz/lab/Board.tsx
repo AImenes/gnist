@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MutableRefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { FlowMode } from '../../components/FlowControl'
 import { DEFAULTS, GRID, newId, type Elem, type ElemType } from '../../sim/types'
 import type { SimResult } from '../../sim/engine'
@@ -18,7 +18,7 @@ type Props = {
   tool: Tool
   selectedId: string | null
   onSelect: (id: string | null) => void
-  resultRef: MutableRefObject<SimResult | null>
+  resultRef: RefObject<SimResult | null>
   vmax: number
   currentSpeed: number
   flow: FlowMode

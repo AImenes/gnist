@@ -1,4 +1,4 @@
-import { Link as RLink, NavLink as RNavLink, type LinkProps, type NavLinkProps } from 'react-router-dom'
+import { Link as RLink, NavLink as RNavLink, type LinkProps, type NavLinkProps } from 'react-router'
 import { useT } from '../i18n'
 
 /** Prefix an app path with the current language segment, e.g. "/circuits" → "/nb/circuits". */
